@@ -40,7 +40,7 @@ public class PhotoService {
         this.localPhotoStorage = localPhotoStorage;
     }
 
-    // ‼️ 사진 업로드 전체 ( 반복문 돌면서 하나씩 확인하며 업로드, 추후 속도 계선 필요 )
+    // ‼️ 사진 업로드 전체 (사용자 -> 웹 ) ( 반복문 돌면서 하나씩 확인하며 업로드, 추후 속도 계선 필요 )
     @Transactional
     public List<Photo> uploadPhotos(User user, UUID folderId, List<MultipartFile> files) {
         if (files == null || files.isEmpty()) {
@@ -71,6 +71,13 @@ public class PhotoService {
             storedKeys.forEach(localPhotoStorage::delete);
             throw exception;
         }
+    }
+
+    /** 로그인한 사용자가 소유한 폴더의 사진을 최신 업로드 순으로 조회합니다. */
+    @Transactional(readOnly = true)
+    public List<Photo> getPhotos(User user, UUID folderId) {
+        folderService.getOwnedFolder(user, folderId);
+        return photoRepository.findAllByFolderIdOrderByUploadedAtDesc(folderId);
     }
 
     // 업로드 가능한 이미지 인지 검사 ( 없음 | 0 Byte | 형식 )

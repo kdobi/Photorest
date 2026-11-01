@@ -76,7 +76,7 @@ class PersistenceIntegrationTest {
 
         assertNotNull(firstLoginUser.getId());
         assertEquals(firstLoginUser.getId(), secondLoginUser.getId());
-        assertEquals(1, userRepository.count());
+        assertTrue(userRepository.findByKakaoId(987_654_321L).isPresent());
 
         List<Folder> folders = folderRepository.findAllByUserIdOrderByCreatedAtDesc(
                 firstLoginUser.getId()

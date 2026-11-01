@@ -1,0 +1,46 @@
+package com.photorest.backend.photo.controller;
+
+import com.photorest.backend.global.security.CurrentUserService;
+import com.photorest.backend.photo.dto.response.PhotoResponse;
+import com.photorest.backend.photo.service.PhotoService;
+import com.photorest.backend.user.domain.User;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+@RestController
+@RequestMapping("/api/folders/{folderId}/photos")
+public class PhotoController {
+
+    private final CurrentUserService currentUserService;
+    private final PhotoService photoService;
+
+    public PhotoController(CurrentUserService currentUserService, PhotoService photoService) {
+        this.currentUserService = currentUserService;
+        this.photoService = photoService;
+    }
+
+    // 특정 폴더에 사진을 받는 컨트롤러 입구
+    @PostMapping
+    public ResponseEntity<List<PhotoResponse>> uploadPhotos(
+            @AuthenticationPrincipal OAuth2User oAuth2User,
+            @PathVariable UUID folderId,
+            @RequestParam("files") List<MultipartFile> files
+    ) {
+        User currentUser = currentUserService.getCurrentUser(oAuth2User);
+        List<PhotoResponse> response = photoService.uploadPhotos(currentUser, folderId, files).stream()
+                .map(PhotoResponse::from)
+                .toList();
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+}

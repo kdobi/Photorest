@@ -5,9 +5,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 /** 개발 환경에서 사진 파일을 로컬 디스크에 저장합니다. */
 @Service
@@ -52,4 +54,31 @@ LocalPhotoStorage {
             // DB 저장 중 실패했을 때 남은 파일을 정리하는 보조 작업입니다.
         }
     }
+
+    // 파일 위치 반환
+    public Path load(String storageKey) {
+        Path target = storageRoot.resolve(storageKey).normalize();
+        if (!target.startsWith(storageRoot) || !Files.isRegularFile(target)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "사진 파일을 찾을 수 없습니다.");
+        }
+
+        return target;
+    }
 }
+
+/*
+
+‼️추후 배포 환경 혹은 S3환경에서 다음과 같이 개선합니다.
+
+        → PhotoStorage
+   ├─ LocalPhotoStorage
+   └─ S3PhotoStorage
+
+
+public interface PhotoStorage {
+    String store(UUID folderId, MultipartFile file);
+    Resource load(String storageKey);
+    void delete(String storageKey);
+}
+
+*/

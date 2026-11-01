@@ -80,6 +80,17 @@ public class PhotoService {
         return photoRepository.findAllByFolderIdOrderByUploadedAtDesc(folderId);
     }
 
+    // 사진 정보를 가져옴 ( 로그인 됐을 시 ) + ( DB  저장 위치 등 )
+    // 폴더에서 사진 ID를 기반으로 실제 이미지 파일을 받아옴 ( 보안 용이 )
+    @Transactional(readOnly = true)
+    public Photo getOwnedPhoto(User user, UUID photoId) {
+        return photoRepository.findByIdAndFolderUserId(photoId, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "사진을 찾을 수 없습니다."
+                ));
+    }
+
     // 업로드 가능한 이미지 인지 검사 ( 없음 | 0 Byte | 형식 )
     private void validateImage(MultipartFile file) {
         if (file == null || file.isEmpty()) {

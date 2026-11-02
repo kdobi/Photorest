@@ -16,6 +16,7 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -82,5 +83,18 @@ public class PhotoController {
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(photo.getContentType()))
                 .body(new FileSystemResource(photoPath));
+    }
+
+    // 사진 하나 삭제 ( 내 사진인지 확인 후 삭제 )
+    // ‼️추후 여러개 선택후 삭제 기능 만들기
+    @DeleteMapping("/photos/{photoId}")
+    public ResponseEntity<Void> deletePhoto(
+            @AuthenticationPrincipal OAuth2User oAuth2User,
+            @PathVariable UUID photoId
+    ) {
+        User currentUser = currentUserService.getCurrentUser(oAuth2User);
+        photoService.deletePhoto(currentUser, photoId);
+
+        return ResponseEntity.noContent().build();
     }
 }

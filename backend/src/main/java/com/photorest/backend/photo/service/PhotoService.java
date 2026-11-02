@@ -28,7 +28,7 @@ public class PhotoService {
 
     private final FolderService folderService;
     private final PhotoRepository photoRepository;
-    private final LocalPhotoStorage localPhotoStorage;
+    private final LocalPhotoStorage localPhotoStorage;// ‼️추후 실제 서버로 교체
 
     public PhotoService(
             FolderService folderService,
@@ -37,7 +37,7 @@ public class PhotoService {
     ) {
         this.folderService = folderService;
         this.photoRepository = photoRepository;
-        this.localPhotoStorage = localPhotoStorage;
+        this.localPhotoStorage = localPhotoStorage; // ‼️추후 실제 서버로 교체
     }
 
     // ‼️ 사진 업로드 전체 (사용자 -> 웹 ) ( 반복문 돌면서 하나씩 확인하며 업로드, 추후 속도 계선 필요 )
@@ -89,6 +89,19 @@ public class PhotoService {
                         HttpStatus.NOT_FOUND,
                         "사진을 찾을 수 없습니다."
                 ));
+    }
+
+    // DB와 로컬에서 파일 삭제
+    // ‼️추후 배포시 코드 개선 필요
+    // ‼️추후 포토 테이블에 deleted_at을 만들고 비활도 변경해서 휴지통 & 복원 구현
+    @Transactional
+    public void deletePhoto(User user, UUID photoId) {
+        Photo photo = getOwnedPhoto(user, photoId);
+        String storageKey = photo.getStorageKey();
+
+        photoRepository.delete(photo);
+        photoRepository.flush();
+        localPhotoStorage.delete(storageKey);
     }
 
     // 업로드 가능한 이미지 인지 검사 ( 없음 | 0 Byte | 형식 )

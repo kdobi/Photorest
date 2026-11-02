@@ -38,5 +38,6 @@ spring:
             user-name-attribute: id
 
 photorest:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
   storage:
     local-path: ${PHOTO_UPLOAD_DIR:uploads}

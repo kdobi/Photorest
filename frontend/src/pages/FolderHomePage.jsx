@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 const COVER_PALETTES = [
   ['#b9d9ea', '#2e657d'],
   ['#f1d6bc', '#ad7353'],
@@ -25,7 +27,9 @@ function PlusIcon() {
   )
 }
 
-export function FolderHomePage({ folders }) {
+export function FolderHomePage({ folders, isLoggingOut, logoutError, onLogout }) {
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
+
   return (
     <main className="folder-home-page">
       <header className="site-header">
@@ -37,9 +41,28 @@ export function FolderHomePage({ folders }) {
           <button className="icon-button add-button" type="button" disabled aria-label="새 폴더 만들기">
             <PlusIcon />
           </button>
-          <span className="profile-placeholder" aria-label="내 프로필">나</span>
+          <div className="profile-menu-wrapper">
+            <button
+              className="profile-placeholder"
+              type="button"
+              aria-expanded={isProfileMenuOpen}
+              aria-label="프로필 메뉴"
+              onClick={() => setIsProfileMenuOpen((isOpen) => !isOpen)}
+            >
+              나
+            </button>
+            {isProfileMenuOpen && (
+              <div className="profile-menu">
+                <button type="button" onClick={onLogout} disabled={isLoggingOut}>
+                  {isLoggingOut ? '로그아웃 중...' : '로그아웃'}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
+
+      {logoutError && <p className="logout-error">{logoutError}</p>}
 
       <section className="home-hero" aria-labelledby="folder-home-title">
         <h1 id="folder-home-title">좋은 기억을, 더 오래.</h1>

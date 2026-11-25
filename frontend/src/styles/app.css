@@ -124,6 +124,7 @@
   height: 42px;
   color: #202427;
   background: transparent;
+  cursor: pointer;
 }
 
 .icon-button svg,
@@ -280,6 +281,101 @@
   border-radius: 13px;
   font-weight: 700;
   text-align: center;
+  cursor: pointer;
+}
+
+.new-folder-card:hover,
+.new-folder-card:focus-visible {
+  border-color: #9ab5a3;
+  background: #f5f8f4;
+}
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  padding: 24px;
+  background: rgba(28, 34, 31, 0.42);
+  place-items: center;
+}
+
+.create-folder-modal {
+  width: min(100%, 400px);
+  padding: 28px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(24, 31, 27, 0.26);
+}
+
+.create-folder-modal h2 {
+  margin: 0 0 24px;
+  color: #28312c;
+  font-size: 1.35rem;
+}
+
+.create-folder-modal label {
+  display: block;
+  margin-bottom: 8px;
+  color: #5f685f;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.create-folder-modal input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #d7ddd7;
+  border-radius: 10px;
+  color: #28312c;
+  font: inherit;
+}
+
+.create-folder-modal input:focus {
+  border-color: #4f8061;
+  outline: 3px solid rgba(79, 128, 97, 0.16);
+}
+
+.form-error {
+  margin: 10px 0 0;
+  color: #b24242;
+  font-size: 0.86rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 24px;
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 9px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.primary-button {
+  border: 1px solid #2e6747;
+  color: #fff;
+  background: #397754;
+}
+
+.secondary-button {
+  border: 1px solid #d4d9d4;
+  color: #59625b;
+  background: #fff;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .new-folder-card svg {

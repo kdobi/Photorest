@@ -9,3 +9,21 @@ export async function getFolders() {
 
   return response.json()
 }
+
+// 이 이름으로 폴더 하나 생성 -> API 호출  ( 백엔드와 통신 )
+export async function createFolder(name) {
+  const response = await apiRequest('/api/folders', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ name }),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(error?.message ?? '폴더 생성에 실패했습니다.')
+  }
+
+  return response.json()
+}

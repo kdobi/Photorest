@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { logout } from './api/auth'
-import { getFolders } from './api/folders'
+import { createFolder, getFolders } from './api/folders'
 import { FolderHomePage } from './pages/FolderHomePage'
 import { LoginPage } from './pages/LoginPage'
 import './styles/app.css'
@@ -10,6 +10,7 @@ function App() {
   const [folders, setFolders] = useState([])
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
+  const [isCreatingFolder, setIsCreatingFolder] = useState(false)
 
   useEffect(() => {
     async function loadFolders() {
@@ -40,6 +41,20 @@ function App() {
     }
   }
 
+  // 모달에서 받은 이름을 API에게 전달
+  async function handleCreateFolder(name) {
+    setIsCreatingFolder(true)
+
+    try {  // 스프링이 반환한 새 FolderResponse 받기
+      const createdFolder = await createFolder(name)
+      // 이게 실행되면 React가 화면을 자동으로 다시 그림
+      // 기존 folers 배열 앞에 새 폴더 추가
+      setFolders((currentFolders) => [createdFolder, ...currentFolders])
+    } finally {
+      setIsCreatingFolder(false)
+    }
+  }
+
   if (status === 'loading') {
     return <main className="app-loading">Photorest를 준비하고 있어요.</main>
   }
@@ -51,6 +66,8 @@ function App() {
         isLoggingOut={isLoggingOut}
         logoutError={logoutError}
         onLogout={handleLogout}
+        isCreatingFolder={isCreatingFolder}
+        onCreateFolder={handleCreateFolder}
       />
     )
   }

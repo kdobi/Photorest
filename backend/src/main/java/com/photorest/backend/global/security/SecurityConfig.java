@@ -19,8 +19,7 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            KakaoOAuth2UserService kakaoOAuth2UserService,
+            HttpSecurity http, KakaoOAuth2UserService kakaoOAuth2UserService,
             @Value("${photorest.frontend-url}") String frontendUrl
     ) throws Exception {
         return http

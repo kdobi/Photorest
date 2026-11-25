@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CreateFolderModal } from '../components/folder/CreateFolderModal'
 
 const COVER_PALETTES = [
   ['#b9d9ea', '#2e657d'],
@@ -27,8 +28,16 @@ function PlusIcon() {
   )
 }
 
-export function FolderHomePage({ folders, isLoggingOut, logoutError, onLogout }) {
+export function FolderHomePage({
+  folders,
+  isLoggingOut,
+  logoutError,
+  onLogout,
+  isCreatingFolder,
+  onCreateFolder,
+}) {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
 
   return (
     <main className="folder-home-page">
@@ -38,7 +47,12 @@ export function FolderHomePage({ folders, isLoggingOut, logoutError, onLogout })
           <button className="icon-button" type="button" disabled aria-label="사진 검색">
             <SearchIcon />
           </button>
-          <button className="icon-button add-button" type="button" disabled aria-label="새 폴더 만들기">
+          <button
+            className="icon-button add-button"
+            type="button"
+            aria-label="새 폴더 만들기"
+            onClick={() => setIsCreateModalOpen(true)}
+          >
             <PlusIcon />
           </button>
           <div className="profile-menu-wrapper">
@@ -70,36 +84,42 @@ export function FolderHomePage({ folders, isLoggingOut, logoutError, onLogout })
       </section>
 
       <section className="folder-section" aria-label="내 폴더">
-        {folders.length === 0 ? (
-          <div className="empty-folder-state">
-            아직 폴더가 없어요. 첫 번째 폴더를 만들어 보세요.
-          </div>
-        ) : (
-          <div className="folder-grid">
-            {folders.map((folder, index) => {
-              const [startColor, endColor] = COVER_PALETTES[index % COVER_PALETTES.length]
+        <div className="folder-grid">
+          {folders.map((folder, index) => {
+            const [startColor, endColor] = COVER_PALETTES[index % COVER_PALETTES.length]
 
-              return (
-                <article className="folder-card" key={folder.id}>
-                  <div
-                    className="folder-cover"
-                    style={{ '--cover-start': startColor, '--cover-end': endColor }}
-                    aria-hidden="true"
-                  >
-                    <span>{folder.name.slice(0, 1)}</span>
-                  </div>
-                  <h2>{folder.name}</h2>
-                  <p>사진 보관함</p>
-                </article>
-              )
-            })}
-            <button className="new-folder-card" type="button" disabled>
-              <PlusIcon />
-              <span>새 폴더</span>
-            </button>
-          </div>
+            return (
+              <article className="folder-card" key={folder.id}>
+                <div
+                  className="folder-cover"
+                  style={{ '--cover-start': startColor, '--cover-end': endColor }}
+                  aria-hidden="true"
+                >
+                  <span>{folder.name.slice(0, 1)}</span>
+                </div>
+                <h2>{folder.name}</h2>
+                <p>사진 보관함</p>
+              </article>
+            )
+          })}
+          <button className="new-folder-card" type="button" onClick={() => setIsCreateModalOpen(true)}>
+            <PlusIcon />
+            <span>새 폴더</span>
+          </button>
+        </div>
+        {folders.length === 0 && (
+          <p className="empty-folder-state">
+            아직 폴더가 없어요. 첫 번째 폴더를 만들어 보세요.
+          </p>
         )}
       </section>
+
+      <CreateFolderModal
+        isOpen={isCreateModalOpen}
+        isCreating={isCreatingFolder}
+        onClose={() => setIsCreateModalOpen(false)}
+        onCreate={onCreateFolder}
+      />
     </main>
   )
 }

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { logout } from './api/auth'
 import { createFolder, getFolders } from './api/folders'
 import { FolderHomePage } from './pages/FolderHomePage'
+import { FolderDetailPage } from './pages/FolderDetailPage'
 import { LoginPage } from './pages/LoginPage'
 import './styles/app.css'
 
 function App() {
+  const navigate = useNavigate()
   const [status, setStatus] = useState('loading')
   const [folders, setFolders] = useState([])
   const [isLoggingOut, setIsLoggingOut] = useState(false)
@@ -61,14 +64,24 @@ function App() {
 
   if (status === 'authenticated') {
     return (
-      <FolderHomePage
-        folders={folders}
-        isLoggingOut={isLoggingOut}
-        logoutError={logoutError}
-        onLogout={handleLogout}
-        isCreatingFolder={isCreatingFolder}
-        onCreateFolder={handleCreateFolder}
-      />
+      <Routes>
+        <Route
+          path="/"
+          element={(
+            <FolderHomePage
+              folders={folders}
+              isLoggingOut={isLoggingOut}
+              logoutError={logoutError}
+              onLogout={handleLogout}
+              isCreatingFolder={isCreatingFolder}
+              onCreateFolder={handleCreateFolder}                    // 폴더 상세로 이동
+              onOpenFolder={(folderId) => navigate(`/folders/${folderId}`)}
+            />
+          )}
+        />
+        <Route path="/folders/:folderId" element={<FolderDetailPage folders={folders} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     )
   }
 

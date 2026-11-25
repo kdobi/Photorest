@@ -35,6 +35,7 @@ export function FolderHomePage({
   onLogout,
   isCreatingFolder,
   onCreateFolder,
+  onOpenFolder,
 }) {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -88,8 +89,14 @@ export function FolderHomePage({
           {folders.map((folder, index) => {
             const [startColor, endColor] = COVER_PALETTES[index % COVER_PALETTES.length]
 
+            // 버튼 형식으로 변경
             return (
-              <article className="folder-card" key={folder.id}>
+              <button
+                className="folder-card"
+                key={folder.id}
+                type="button"
+                onClick={() => onOpenFolder(folder.id)}
+              >
                 <div
                   className="folder-cover"
                   style={{ '--cover-start': startColor, '--cover-end': endColor }}
@@ -99,7 +106,7 @@ export function FolderHomePage({
                 </div>
                 <h2>{folder.name}</h2>
                 <p>사진 보관함</p>
-              </article>
+              </button>
             )
           })}
           <button className="new-folder-card" type="button" onClick={() => setIsCreateModalOpen(true)}>

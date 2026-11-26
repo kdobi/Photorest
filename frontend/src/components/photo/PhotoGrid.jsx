@@ -5,7 +5,7 @@ export function PhotoGrid({ photos }) {
     return (
       <div className="empty-photo-state">
         <p>아직 사진이 없어요.</p>
-        <span>사진 업로드 기능은 다음 단계에서 연결합니다.</span>
+        <span>사진 추가 버튼을 눌러 추억을 보관해 보세요.</span>
       </div>
     )
   }

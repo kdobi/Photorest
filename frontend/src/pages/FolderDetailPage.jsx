@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { getPhotos } from '../api/photos'
+import { getPhotos, uploadPhotos } from '../api/photos'
 import { PhotoGrid } from '../components/photo/PhotoGrid'
+import { PhotoUploadButton } from '../components/photo/PhotoUploadButton'
 
 function BackIcon() {
   return (
@@ -17,6 +18,8 @@ export function FolderDetailPage({ folders }) {
   const [photos, setPhotos] = useState([])
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
+  const [isUploading, setIsUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
   const folder = folders.find((item) => item.id === folderId)
 
   // 상세 페이지가 열릴 때 API 호출
@@ -48,6 +51,20 @@ export function FolderDetailPage({ folders }) {
     }
   }, [folderId])
 
+  async function handleUpload(files) {
+    setIsUploading(true)
+    setUploadError('')
+
+    try {
+      const uploadedPhotos = await uploadPhotos(folderId, files)
+      setPhotos((currentPhotos) => [...uploadedPhotos, ...currentPhotos])
+    } catch (uploadFailure) {
+      setUploadError(uploadFailure.message)
+    } finally {
+      setIsUploading(false)
+    }
+  }
+
   return (
     <main className="folder-detail-page">
       <header className="detail-header">
@@ -59,11 +76,15 @@ export function FolderDetailPage({ folders }) {
       </header>
 
       <section className="photo-detail-heading" aria-labelledby="folder-detail-title">
-        <p>내 사진 보관함</p>
-        <h1 id="folder-detail-title">{folder?.name ?? '폴더'}</h1>
-        {status === 'ready' && <span>{photos.length}장의 사진</span>}
+        <div>
+          <p>내 사진 보관함</p>
+          <h1 id="folder-detail-title">{folder?.name ?? '폴더'}</h1>
+          {status === 'ready' && <span>{photos.length}장의 사진</span>}
+        </div>
+        <PhotoUploadButton isUploading={isUploading} onUpload={handleUpload} />
       </section>
 
+      {uploadError && <p className="upload-error" role="alert">{uploadError}</p>}
       {status === 'loading' && <p className="photo-message">사진을 불러오는 중이에요.</p>}
       {status === 'error' && <p className="photo-message photo-error">{error}</p>}
       {status === 'ready' && <PhotoGrid photos={photos} />}

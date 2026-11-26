@@ -12,6 +12,24 @@ export async function getPhotos(folderId) {
   return response.json()
 }
 
+  // 업로드 API 함수 추가 -> formDate를 사용 (JSON이 아닌 실제 바이너리 파일)
+export async function uploadPhotos(folderId, files) {
+  const formData = new FormData()
+  files.forEach((file) => formData.append('files', file))
+
+  const response = await apiRequest(`/api/folders/${folderId}/photos`, {
+    method: 'POST',
+    body: formData,
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(error?.message ?? '사진 업로드에 실패했습니다.')
+  }
+
+  return response.json()
+}
+
 /*
 ‼️ 이때 storageKey는 없음
 [

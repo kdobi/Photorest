@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { logout } from './api/auth'
-import { createFolder, getFolders } from './api/folders'
+import { createFolder, deleteFolder, getFolders, updateFolder } from './api/folders'
 import { FolderHomePage } from './pages/FolderHomePage'
 import { FolderDetailPage } from './pages/FolderDetailPage'
 import { LoginPage } from './pages/LoginPage'
@@ -58,6 +58,18 @@ function App() {
     }
   }
 
+  async function handleUpdateFolder(folderId, name) {
+    const updatedFolder = await updateFolder(folderId, name)
+    setFolders((currentFolders) => currentFolders.map((folder) => (
+      folder.id === updatedFolder.id ? updatedFolder : folder
+    )))
+  }
+
+  async function handleDeleteFolder(folderId) {
+    await deleteFolder(folderId)
+    setFolders((currentFolders) => currentFolders.filter((folder) => folder.id !== folderId))
+  }
+
   if (status === 'loading') {
     return <main className="app-loading">Photorest를 준비하고 있어요.</main>
   }
@@ -76,10 +88,19 @@ function App() {
               isCreatingFolder={isCreatingFolder}
               onCreateFolder={handleCreateFolder}                    // 폴더 상세로 이동
               onOpenFolder={(folderId) => navigate(`/folders/${folderId}`)}
+              onUpdateFolder={handleUpdateFolder}
+              onDeleteFolder={handleDeleteFolder}
             />
           )}
         />
-        <Route path="/folders/:folderId" element={<FolderDetailPage folders={folders} />} />
+        <Route
+          path="/folders/:folderId"
+          element={(
+            <FolderDetailPage
+              folders={folders}
+            />
+          )}
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     )

@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { ConfirmDialog } from '../components/common/ConfirmDialog'
 import { CreateFolderModal } from '../components/folder/CreateFolderModal'
+import { EditFolderModal } from '../components/folder/EditFolderModal'
+import { FolderActionMenu } from '../components/folder/FolderActionMenu'
 
 const COVER_PALETTES = [
   ['#b9d9ea', '#2e657d'],
@@ -36,9 +39,55 @@ export function FolderHomePage({
   isCreatingFolder,
   onCreateFolder,
   onOpenFolder,
+  onUpdateFolder,
+  onDeleteFolder,
 }) {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [openFolderMenuId, setOpenFolderMenuId] = useState(null)
+  const [managedFolder, setManagedFolder] = useState(null)
+  const [isEditFolderOpen, setIsEditFolderOpen] = useState(false)
+  const [isUpdatingFolder, setIsUpdatingFolder] = useState(false)
+  const [isDeleteFolderOpen, setIsDeleteFolderOpen] = useState(false)
+  const [isDeletingFolder, setIsDeletingFolder] = useState(false)
+  const [deleteFolderError, setDeleteFolderError] = useState('')
+
+  function closeFolderEditModal() {
+    setIsEditFolderOpen(false)
+    setManagedFolder(null)
+  }
+
+  async function handleUpdateFolder(name) {
+    if (!managedFolder) {
+      return
+    }
+
+    setIsUpdatingFolder(true)
+    try {
+      await onUpdateFolder(managedFolder.id, name)
+    } finally {
+      setIsUpdatingFolder(false)
+    }
+  }
+
+  async function handleDeleteFolder() {
+    if (!managedFolder) {
+      return
+    }
+
+    setIsDeletingFolder(true)
+    setDeleteFolderError('')
+
+    try {
+      await onDeleteFolder(managedFolder.id)
+      setIsDeleteFolderOpen(false)
+      setManagedFolder(null)
+    } catch (deleteFailure) {
+      setDeleteFolderError(deleteFailure.message)
+    } finally {
+      setIsDeletingFolder(false)
+    }
+  }
 
   return (
     <main className="folder-home-page">
@@ -91,22 +140,37 @@ export function FolderHomePage({
 
             // 버튼 형식으로 변경
             return (
-              <button
-                className="folder-card"
-                key={folder.id}
-                type="button"
-                onClick={() => onOpenFolder(folder.id)}
-              >
-                <div
-                  className="folder-cover"
-                  style={{ '--cover-start': startColor, '--cover-end': endColor }}
-                  aria-hidden="true"
-                >
-                  <span>{folder.name.slice(0, 1)}</span>
-                </div>
-                <h2>{folder.name}</h2>
-                <p>사진 보관함</p>
-              </button>
+              <article className="folder-card" key={folder.id}>
+                <button className="folder-card-link" type="button" onClick={() => onOpenFolder(folder.id)}>
+                  <div
+                    className="folder-cover"
+                    style={{ '--cover-start': startColor, '--cover-end': endColor }}
+                    aria-hidden="true"
+                  >
+                    <span>{folder.name.slice(0, 1)}</span>
+                  </div>
+                  <h2>{folder.name}</h2>
+                  <p>사진 보관함</p>
+                </button>
+                <FolderActionMenu
+                  className="folder-card-menu"
+                  isOpen={openFolderMenuId === folder.id}
+                  onToggle={() => setOpenFolderMenuId((currentId) => (
+                    currentId === folder.id ? null : folder.id
+                  ))}
+                  onEdit={() => {
+                    setOpenFolderMenuId(null)
+                    setManagedFolder(folder)
+                    setIsEditFolderOpen(true)
+                  }}
+                  onDelete={() => {
+                    setOpenFolderMenuId(null)
+                    setDeleteFolderError('')
+                    setManagedFolder(folder)
+                    setIsDeleteFolderOpen(true)
+                  }}
+                />
+              </article>
             )
           })}
           <button className="new-folder-card" type="button" onClick={() => setIsCreateModalOpen(true)}>
@@ -126,6 +190,32 @@ export function FolderHomePage({
         isCreating={isCreatingFolder}
         onClose={() => setIsCreateModalOpen(false)}
         onCreate={onCreateFolder}
+      />
+
+      {isEditFolderOpen && managedFolder && (
+        <EditFolderModal
+          folder={managedFolder}
+          isSaving={isUpdatingFolder}
+          onClose={closeFolderEditModal}
+          onSave={handleUpdateFolder}
+        />
+      )}
+
+      <ConfirmDialog
+        isOpen={isDeleteFolderOpen}
+        isConfirming={isDeletingFolder}
+        title="폴더를 삭제할까요?"
+        message="사진이 없는 폴더만 삭제할 수 있습니다."
+        confirmLabel="삭제"
+        error={deleteFolderError}
+        onCancel={() => {
+          if (!isDeletingFolder) {
+            setDeleteFolderError('')
+            setIsDeleteFolderOpen(false)
+            setManagedFolder(null)
+          }
+        }}
+        onConfirm={handleDeleteFolder}
       />
     </main>
   )

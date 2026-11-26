@@ -123,6 +123,7 @@ export function FolderDetailPage({ folders }) {
         }}
         onDelete={handleDeletePhoto}
       />
+
     </main>
   )
 }

@@ -237,11 +237,22 @@
 }
 
 .folder-card {
+  position: relative;
   cursor: pointer;
 }
 
+.folder-card-link {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
 .folder-card:hover .folder-cover,
-.folder-card:focus-visible .folder-cover {
+.folder-card-link:focus-visible .folder-cover {
   box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.75), 0 8px 18px rgba(37, 51, 43, 0.14);
   transform: translateY(-2px);
 }
@@ -417,6 +428,96 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.detail-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.folder-action-menu {
+  position: relative;
+}
+
+.folder-menu-button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #4f5b53;
+  background: transparent;
+  cursor: pointer;
+  place-items: center;
+}
+
+.folder-menu-button:hover,
+.folder-menu-button:focus-visible {
+  background: #edf1ec;
+}
+
+.folder-menu-button svg {
+  width: 22px;
+  height: 22px;
+  fill: currentcolor;
+}
+
+.folder-menu-list {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 126px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #e0e4df;
+  border-radius: 10px;
+  box-shadow: 0 12px 26px rgba(35, 48, 41, 0.16);
+}
+
+.folder-menu-list button {
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  color: #4a554d;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.folder-menu-list button:hover {
+  background: #f2f5f1;
+}
+
+.folder-menu-list .folder-delete-menu-item {
+  color: #b24242;
+}
+
+.folder-menu-list .folder-delete-menu-item:hover {
+  background: #fdf0f0;
+}
+
+.folder-card-menu {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+}
+
+.folder-card-menu .folder-menu-button {
+  width: 34px;
+  height: 34px;
+  color: #3c4640;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 2px 8px rgba(38, 48, 42, 0.15);
+}
+
+.folder-card-menu .folder-menu-button:hover,
+.folder-card-menu .folder-menu-button:focus-visible {
+  background: #fff;
 }
 
 .back-button {
@@ -683,6 +784,11 @@
   margin: 11px 0 24px;
   color: #737c75;
   font-size: 0.92rem;
+}
+
+.confirm-dialog > .confirm-error {
+  margin-top: -14px;
+  color: #ad3c3c;
 }
 
 .confirm-actions {

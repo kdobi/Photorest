@@ -1,14 +1,14 @@
 import { apiUrl } from '../../api/client'
 
-export function PhotoCard({ photo }) {
+export function PhotoCard({ photo, onSelect }) {
   return (
-    <article className="photo-card">
+    <button className="photo-card" type="button" onClick={() => onSelect(photo)}>
       <img
         src={apiUrl(`/api/photos/${photo.id}/file`)}
         alt={photo.originalFilename}
         loading="lazy"
       />
-      <p title={photo.originalFilename}>{photo.originalFilename}</p>
-    </article>
+      <span title={photo.originalFilename}>{photo.originalFilename}</span>
+    </button>
   )
 }

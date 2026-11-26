@@ -1,8 +1,10 @@
 # Local configuration and secrets
 .env
 
-# 추후 만들 사진 깃허브에 올라가는것 방지
+# 로컬 개발 중 업로드한 실제 사진 파일
+# ‼️추후 배포 환경에서 변경
 backend/uploads/
+uploads/
 
 # IDE workspace settings
 .idea/

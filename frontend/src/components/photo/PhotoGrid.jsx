@@ -1,6 +1,6 @@
 import { PhotoCard } from './PhotoCard'
 
-export function PhotoGrid({ photos }) {
+export function PhotoGrid({ photos, onSelectPhoto }) {
   if (photos.length === 0) {
     return (
       <div className="empty-photo-state">
@@ -12,7 +12,9 @@ export function PhotoGrid({ photos }) {
 
   return (
     <div className="photo-grid">
-      {photos.map((photo) => <PhotoCard key={photo.id} photo={photo} />)}
+      {photos.map((photo) => (
+        <PhotoCard key={photo.id} photo={photo} onSelect={onSelectPhoto} />
+      ))}
     </div>
   )
 }

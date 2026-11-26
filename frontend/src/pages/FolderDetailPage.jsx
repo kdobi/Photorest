@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { getPhotos, uploadPhotos } from '../api/photos'
+import { deletePhoto, getPhotos, uploadPhotos } from '../api/photos'
+import { PhotoDetailModal } from '../components/photo/PhotoDetailModal'
 import { PhotoGrid } from '../components/photo/PhotoGrid'
 import { PhotoUploadButton } from '../components/photo/PhotoUploadButton'
 
@@ -20,6 +21,9 @@ export function FolderDetailPage({ folders }) {
   const [error, setError] = useState('')
   const [isUploading, setIsUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
+  const [selectedPhoto, setSelectedPhoto] = useState(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
   const folder = folders.find((item) => item.id === folderId)
 
   // 상세 페이지가 열릴 때 API 호출
@@ -65,6 +69,26 @@ export function FolderDetailPage({ folders }) {
     }
   }
 
+  async function handleDeletePhoto() {
+    if (!selectedPhoto) {
+      return
+    }
+
+    setIsDeleting(true) // 확인 창의 버튼 문구가 바뀌고 중복 방지
+    setDeleteError('')
+
+    // ‼️ 바로 사진 삭제
+    try {
+      await deletePhoto(selectedPhoto.id)
+      setPhotos((currentPhotos) => currentPhotos.filter((photo) => photo.id !== selectedPhoto.id))
+      setSelectedPhoto(null)
+    } catch (deleteFailure) {
+      setDeleteError(deleteFailure.message)
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
   return (
     <main className="folder-detail-page">
       <header className="detail-header">
@@ -87,7 +111,18 @@ export function FolderDetailPage({ folders }) {
       {uploadError && <p className="upload-error" role="alert">{uploadError}</p>}
       {status === 'loading' && <p className="photo-message">사진을 불러오는 중이에요.</p>}
       {status === 'error' && <p className="photo-message photo-error">{error}</p>}
-      {status === 'ready' && <PhotoGrid photos={photos} />}
+      {status === 'ready' && <PhotoGrid photos={photos} onSelectPhoto={setSelectedPhoto} />}
+
+      <PhotoDetailModal
+        photo={selectedPhoto}
+        isDeleting={isDeleting}
+        deleteError={deleteError}
+        onClose={() => {
+          setDeleteError('')
+          setSelectedPhoto(null)
+        }}
+        onDelete={handleDeletePhoto}
+      />
     </main>
   )
 }

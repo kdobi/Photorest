@@ -30,6 +30,17 @@ export async function uploadPhotos(folderId, files) {
   return response.json()
 }
 
+export async function deletePhoto(photoId) {
+  const response = await apiRequest(`/api/photos/${photoId}`, {
+    method: 'DELETE',
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(error?.message ?? '사진 삭제에 실패했습니다.')
+  }
+}
+
 /*
 ‼️ 이때 storageKey는 없음
 [
